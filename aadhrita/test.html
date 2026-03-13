@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Remaindz - Test Login</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ccc; }
+        .success { color: green; }
+        .error { color: red; }
+        button { padding: 10px 20px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Remaindz - Login Test</h1>
+
+    <div class="test-section">
+        <h2>Step 1: Create Test Account</h2>
+        <button onclick="createTestAccount()">Create Test Account (test@example.com)</button>
+        <div id="signup-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Step 2: Test Login</h2>
+        <button onclick="testLogin()">Test Login</button>
+        <div id="login-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Step 3: Go to Full App</h2>
+        <button onclick="goToApp()">Open Remaindz App</button>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000';
+
+        async function createTestAccount() {
+            const result = document.getElementById('signup-result');
+            result.innerHTML = 'Creating account...';
+
+            try {
+                const response = await fetch(`${API_BASE}/signup`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'test@example.com',
+                        password: 'test123456'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    result.innerHTML = '<span class="success">✅ Account created successfully!</span>';
+                } else {
+                    result.innerHTML = `<span class="error">❌ Error: ${data.error}</span>`;
+                }
+            } catch (error) {
+                result.innerHTML = `<span class="error">❌ Network error: ${error.message}</span>`;
+            }
+        }
+
+        async function testLogin() {
+            const result = document.getElementById('login-result');
+            result.innerHTML = 'Testing login...';
+
+            try {
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'test@example.com',
+                        password: 'test123456'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    result.innerHTML = '<span class="success">✅ Login successful! Token: ' + data.uid + '</span>';
+                } else {
+                    result.innerHTML = `<span class="error">❌ Error: ${data.error}</span>`;
+                }
+            } catch (error) {
+                result.innerHTML = `<span class="error">❌ Network error: ${error.message}</span>`;
+            }
+        }
+
+        function goToApp() {
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

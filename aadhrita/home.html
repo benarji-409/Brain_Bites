@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Home | Remaindz</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <!-- Auth utilities -->
+    <script src="auth.js"></script>
+    <!-- Chart.js for graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2563eb",
+                        "primary-dark": "#1d4ed8",
+                        "background-light": "#f8fafc",
+                        "background-dark": "#0f172a",
+                    },
+                    fontFamily: {
+                        "display": ["Public Sans", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 h-screen flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transition-all duration-300 hidden md:flex">
+        <div class="p-6 flex items-center gap-2">
+            <h1 class="text-2xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">Remaindz</h1>
+        </div>
+        
+        <nav class="flex-1 px-4 space-y-2 mt-4">
+            <a href="#" class="flex items-center gap-3 px-4 py-3 bg-blue-50 dark:bg-blue-900/20 text-primary rounded-xl transition-colors">
+                <span class="material-symbols-outlined"></span>
+                <span class="font-semibold">Dashboard</span>
+            </a>
+            <a href="messages.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-colors">
+                <span class="material-symbols-outlined"></span>
+                <span class="font-medium text-sm">Messages</span>
+            </a>
+            <a href="chatbot.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-colors">
+                <span class="material-symbols-outlined"></span>
+                <span class="font-medium text-sm">Chatbot</span>
+            </a>
+            <a href="calendar.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-colors">
+                <span class="material-symbols-outlined"></span>
+                <span class="font-medium text-sm">Calendar</span>
+            </a>
+            <a href="settings.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-colors">
+                <span class="material-symbols-outlined"></span>
+                <span class="font-medium text-sm">Settings</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+        <!-- Top Bar -->
+        <header class="h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-8 z-10">
+            <h2 class="text-xl font-bold text-slate-800 dark:text-white">Dashboard Overview</h2>
+            <div class="flex items-center gap-4">
+                <span class="text-sm font-medium text-slate-600 dark:text-slate-300">Welcome, <span class="text-slate-900 dark:text-white font-bold">Alex</span></span>
+                <a href="settings.html" class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500 flex items-center justify-center text-white font-bold shadow-lg shadow-blue-500/20 cursor-pointer hover:scale-105 transition-transform">
+                    A
+                </a>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <main class="flex-1 overflow-y-auto p-8">
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8" id="statsCards">
+                <!-- Stats will be populated by JavaScript -->
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 animate-pulse">
+                    <div class="h-4 bg-slate-200 dark:bg-slate-700 rounded w-3/4 mb-2"></div>
+                    <div class="h-8 bg-slate-200 dark:bg-slate-700 rounded w-1/2"></div>
+                </div>
+            </div>
+
+            <!-- Charts and Recent Emails -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Email Categories Chart -->
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
+                    <h3 class="text-lg font-bold text-slate-800 dark:text-white mb-6">Email Categories</h3>
+                    <div class="h-64">
+                        <canvas id="categoriesChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Emails -->
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
+                    <h3 class="text-lg font-bold text-slate-800 dark:text-white mb-6">Recent Emails with Deadlines</h3>
+                    <div id="recentEmails" class="space-y-4 max-h-64 overflow-y-auto">
+                        <!-- Recent emails will be populated by JavaScript -->
+                        <div class="animate-pulse">
+                            <div class="h-4 bg-slate-200 dark:bg-slate-700 rounded w-full mb-2"></div>
+                            <div class="h-3 bg-slate-200 dark:bg-slate-700 rounded w-2/3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upcoming Deadlines -->
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
+                <h3 class="text-lg font-bold text-slate-800 dark:text-white mb-6">Upcoming Deadlines</h3>
+                <div id="upcomingDeadlines" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Deadlines will be populated by JavaScript -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Chart Config -->
+    <script>
+        Chart.defaults.font.family = "'Public Sans', sans-serif";
+        Chart.defaults.color = '#64748b';
+
+        let categoriesChart = null;
+
+        // Load dashboard data
+        async function loadDashboardData() {
+            try {
+                const { status, data } = await apiCall('/gmail/dashboard');
+
+                if (status === 200) {
+                    updateStatsCards(data.statistics);
+                    updateCategoriesChart(data.statistics);
+                    updateRecentEmails(data.upcoming_deadlines);
+                    updateUpcomingDeadlines(data.upcoming_deadlines);
+                } else {
+                    console.error('Failed to load dashboard data:', data);
+                    showFallbackData();
+                }
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+                showFallbackData();
+            }
+        }
+
+        function updateStatsCards(stats) {
+            const statsContainer = document.getElementById('statsCards');
+            const categories = stats.categories || [];
+            const counts = stats.counts || [];
+            const total = stats.total || 0;
+
+            // Create category cards
+            let html = '';
+
+            // Total emails card
+            html += `
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-sm text-slate-500 dark:text-slate-400 font-medium">Total Emails</p>
+                            <h3 class="text-3xl font-bold text-slate-800 dark:text-white mt-1">${total}</h3>
+                        </div>
+                        <span class="p-2 bg-blue-50 dark:bg-blue-900/30 text-blue-600 rounded-lg material-symbols-outlined">mail</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Processed emails</p>
+                </div>
+            `;
+
+            // Category cards
+            const categoryColors = {
+                'internship': 'bg-green-50 dark:bg-green-900/30 text-green-600',
+                'job': 'bg-purple-50 dark:bg-purple-900/30 text-purple-600',
+                'workshop': 'bg-orange-50 dark:bg-orange-900/30 text-orange-600',
+                'webinar': 'bg-red-50 dark:bg-red-900/30 text-red-600',
+                'event': 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600'
+            };
+
+            const categoryIcons = {
+                'internship': 'school',
+                'job': 'work',
+                'workshop': 'build',
+                'webinar': 'video_call',
+                'event': 'event'
+            };
+
+            categories.forEach((category, index) => {
+                const count = counts[index] || 0;
+                const colorClass = categoryColors[category] || 'bg-gray-50 dark:bg-gray-900/30 text-gray-600';
+                const icon = categoryIcons[category] || 'category';
+
+                html += `
+                    <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <p class="text-sm text-slate-500 dark:text-slate-400 font-medium capitalize">${category}</p>
+                                <h3 class="text-3xl font-bold text-slate-800 dark:text-white mt-1">${count}</h3>
+                            </div>
+                            <span class="p-2 ${colorClass} rounded-lg material-symbols-outlined">${icon}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">emails found</p>
+                    </div>
+                `;
+            });
+
+            statsContainer.innerHTML = html;
+        }
+
+        function updateCategoriesChart(stats) {
+            const categories = stats.categories || [];
+            const counts = stats.counts || [];
+
+            const ctx = document.getElementById('categoriesChart').getContext('2d');
+
+            if (categoriesChart) {
+                categoriesChart.destroy();
+            }
+
+            const categoryColors = {
+                'internship': '#10b981',
+                'job': '#8b5cf6',
+                'workshop': '#f97316',
+                'webinar': '#ef4444',
+                'event': '#6366f1'
+            };
+
+            const backgroundColors = categories.map(cat => categoryColors[cat] || '#64748b');
+
+            categoriesChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: categories.map(cat => cat.charAt(0).toUpperCase() + cat.slice(1)),
+                    datasets: [{
+                        data: counts,
+                        backgroundColor: backgroundColors,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '75%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateRecentEmails(emails) {
+            const container = document.getElementById('recentEmails');
+
+            if (!emails || emails.length === 0) {
+                container.innerHTML = '<p class="text-slate-500 dark:text-slate-400 text-sm">No recent emails with deadlines</p>';
+                return;
+            }
+
+            let html = '';
+            emails.slice(0, 5).forEach(email => {
+                const deadlineText = email.deadlines && email.deadlines.length > 0 ? email.deadlines[0] : 'No deadline';
+                html += `
+                    <div class="border-b border-slate-100 dark:border-slate-700 pb-3 last:border-b-0">
+                        <h4 class="font-medium text-slate-800 dark:text-white text-sm truncate">${email.subject}</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                            <span class="capitalize">${email.category || 'Uncategorized'}</span> • Due: ${deadlineText}
+                        </p>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function updateUpcomingDeadlines(emails) {
+            const container = document.getElementById('upcomingDeadlines');
+
+            if (!emails || emails.length === 0) {
+                container.innerHTML = '<p class="text-slate-500 dark:text-slate-400 text-center py-8 col-span-full">No upcoming deadlines</p>';
+                return;
+            }
+
+            let html = '';
+            emails.forEach(email => {
+                if (email.deadlines && email.deadlines.length > 0) {
+                    email.deadlines.forEach(deadline => {
+                        html += `
+                            <div class="bg-slate-50 dark:bg-slate-700 p-4 rounded-xl">
+                                <h4 class="font-medium text-slate-800 dark:text-white text-sm mb-2 truncate">${email.subject}</h4>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mb-1 capitalize">${email.category || 'Uncategorized'}</p>
+                                <p class="text-xs font-semibold text-red-500 flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-sm">schedule</span>
+                                    ${deadline}
+                                </p>
+                            </div>
+                        `;
+                    });
+                }
+            });
+
+            container.innerHTML = html;
+        }
+
+        function showFallbackData() {
+            // Show some fallback data when API fails
+            const fallbackStats = {
+                categories: ['internship', 'job', 'workshop'],
+                counts: [2, 3, 1],
+                total: 6
+            };
+
+            updateStatsCards(fallbackStats);
+            updateCategoriesChart(fallbackStats);
+
+            document.getElementById('recentEmails').innerHTML = '<p class="text-slate-500 dark:text-slate-400 text-sm">Unable to load recent emails</p>';
+            document.getElementById('upcomingDeadlines').innerHTML = '<p class="text-slate-500 dark:text-slate-400 text-center py-8 col-span-full">Unable to load deadlines</p>';
+        }
+
+        // Load user profile
+        // loadUserProfile(); // Commented out - will be called after function is defined
+        loadDashboardData();
+    </script>
+
+    <script>
+// Check authentication
+requireAuth();
+
+// Update Firebase config - REMOVED: Not using Firebase auth
+// FIREBASE_CONFIG.apiKey = "YOUR_API_KEY_HERE";
+
+async function loadUserProfile() {
+    try {
+        const { status, data } = await apiCall('/user/profile');
+        
+        if (status === 200) {
+            const userNameElem = document.querySelector('header span[class*="font-bold"]');
+            if (userNameElem) {
+                const userName = data.email.split('@')[0];
+                userNameElem.textContent = userName.charAt(0).toUpperCase() + userName.slice(1);
+            }
+            
+            const initials = data.email.substring(0, 1).toUpperCase();
+            const avatarElem = document.querySelector('.w-10.h-10.rounded-full.bg-gradient-to-tr');
+            if (avatarElem) {
+                avatarElem.textContent = initials;
+            }
+        }
+    } catch (error) {
+        console.error('Error loading profile:', error);
+    }
+}
+
+// Logout functionality
+function setupLogout() {
+    const settingsBtn = document.querySelector('.w-10.h-10.rounded-full.bg-gradient-to-tr');
+    if (settingsBtn) {
+        settingsBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (confirm('Are you sure you want to logout?')) {
+                logout();
+            }
+        });
+    }
+}
+
+// Load everything on page ready
+window.addEventListener('load', () => {
+    loadUserProfile();
+    loadDashboardData();
+    setupLogout();
+});
+    </script>
+</body>
+</html>

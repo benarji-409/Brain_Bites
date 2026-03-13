@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Remaindz - Your Intelligent Productivity Partner</title>
+<!-- Tailwind CSS v3 CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style data-purpose="animations">
+    @keyframes float {
+      0% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+      100% { transform: translateY(0px) rotate(0deg); }
+    }
+    
+    @keyframes pulse-slow {
+      0%, 100% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.1); }
+    }
+
+    .animate-float {
+      animation: float 8s ease-in-out infinite;
+    }
+
+    .animate-pulse-slow {
+      animation: pulse-slow 12s ease-in-out infinite;
+    }
+
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+  </style>
+<style data-purpose="background-gradients">
+    /* Soft gradients for the modern, airy look */
+    body {
+      background-color: #f8fafc;
+      background-image: 
+        radial-gradient(at 0% 0%, hsla(215, 100%, 95%, 1) 0, transparent 50%), 
+        radial-gradient(at 100% 0%, hsla(225, 100%, 95%, 1) 0, transparent 50%);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 font-sans selection:bg-blue-100">
+<!-- BEGIN: Navigation -->
+<nav class="fixed top-0 w-full z-50 glass-effect border-b border-slate-200/50" data-purpose="main-navigation">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="flex justify-between items-center h-20">
+<!-- Logo -->
+<div class="flex-shrink-0 flex items-center">
+<span class="text-3xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">
+            Remaindz
+          </span>
+</div>
+<!-- Auth Buttons -->
+<div class="hidden md:flex items-center space-x-6">
+<a class="text-sm font-semibold text-slate-600 hover:text-blue-600 transition-colors duration-200" href="login.html">
+            Login
+          </a>
+<a class="px-6 py-2.5 rounded-full bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-all duration-200 shadow-md hover:shadow-lg active:scale-95" href="signup.html">
+            Sign Up
+          </a>
+</div>
+<!-- Mobile Menu Toggle (Simplified) -->
+<div class="md:hidden">
+<button class="text-slate-500 hover:text-slate-700" type="button">
+<svg class="h-6 w-6" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M4 6h16M4 12h16m-7 6h7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</nav>
+<!-- END: Navigation -->
+<!-- BEGIN: Hero Section -->
+<main class="relative pt-32 pb-20 px-4 overflow-hidden min-h-screen flex items-center justify-center" data-purpose="hero-section">
+<!-- Background Animated Shapes -->
+<div aria-hidden="true" class="absolute inset-0 pointer-events-none overflow-hidden">
+<div class="absolute top-1/4 -left-20 w-72 h-72 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse-slow"></div>
+<div class="absolute bottom-1/4 -right-20 w-96 h-96 bg-indigo-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse-slow" style="animation-delay: 2s;"></div>
+<!-- Floating decorative shapes -->
+<div class="absolute top-40 right-[15%] hidden lg:block animate-float">
+<svg fill="none" height="40" viewbox="0 0 40 40" width="40">
+<circle cx="20" cy="20" r="18" stroke="url(#gradient1)" stroke-width="4"></circle>
+<defs>
+<lineargradient gradientunits="userSpaceOnUse" id="gradient1" x1="0" x2="40" y1="0" y2="40">
+<stop stop-color="#3B82F6"></stop>
+<stop offset="1" stop-color="#6366F1"></stop>
+</lineargradient>
+</defs>
+</svg>
+</div>
+<div class="absolute bottom-60 left-[10%] hidden lg:block animate-float" style="animation-delay: -3s;">
+<svg fill="none" height="30" viewbox="0 0 30 30" width="30">
+<rect height="20" rx="4" stroke="#A5B4FC" stroke-width="4" transform="rotate(15 15 15)" width="20" x="5" y="5"></rect>
+</svg>
+</div>
+</div>
+<div class="relative max-w-4xl mx-auto text-center z-10">
+<!-- Quotation -->
+<div class="mb-12">
+<svg aria-hidden="true" class="mx-auto h-12 w-12 text-blue-400 opacity-50 mb-6" fill="currentColor" viewbox="0 0 32 32">
+<path d="M9.352 4C4.456 7.456 1 13.12 1 19.36c0 5.088 3.072 8.064 6.624 8.064 3.36 0 5.856-2.688 5.856-5.856 0-3.168-2.208-5.472-5.088-5.472-.576 0-1.344.096-1.536.192.48-3.264 3.552-7.104 6.624-9.024L9.352 4zm16.512 0c-4.8 3.456-8.256 9.12-8.256 15.36 0 5.088 3.072 8.064 6.624 8.064 3.264 0 5.856-2.688 5.856-5.856 0-3.168-2.304-5.472-5.184-5.472-.576 0-1.248.096-1.44.192.48-3.264 3.456-7.104 6.528-9.024L25.864 4z"></path>
+</svg>
+<h1 class="text-4xl md:text-6xl font-bold text-slate-900 leading-tight tracking-tight mb-8">
+          The best way to <span class="text-blue-600">remember</span> is to <span class="text-indigo-600 italic">automate</span> your focus.
+        </h1>
+<p class="text-lg md:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
+          "Your mind is for having ideas, not holding them." 
+          <span class="block mt-2 font-medium text-slate-500"> </span>
+</p>
+</div>
+<!-- Call to Action -->
+<div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+<a class="group relative px-10 py-4 bg-blue-600 text-white rounded-full font-bold text-lg transition-all duration-300 hover:bg-blue-700 hover:shadow-[0_0_30px_rgba(37,99,235,0.4)] active:scale-95" href="login.html">
+          Get Started
+          <span class="inline-block transition-transform duration-300 group-hover:translate-x-1 ml-2">→</span>
+</a>
+</div>
+<!-- Social Proof / Subtext -->
+
+</div>
+</main>
+<!-- END: Hero Section -->

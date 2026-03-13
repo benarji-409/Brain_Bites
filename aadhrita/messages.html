@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Messages | Remaindz</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <!-- Chart.js for dashboard stats -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Auth utilities -->
+    <script src="auth.js"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2563eb",
+                        "primary-dark": "#1d4ed8",
+                        "background-light": "#f8fafc",
+                        "background-dark": "#0f172a",
+                    },
+                    fontFamily: {
+                        "display": ["Public Sans", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100">
+    <div class="min-h-screen flex">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col hidden md:flex">
+            <div class="p-6 flex items-center gap-2">
+                <h1 class="text-2xl font-black bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">Remaindz</h1>
+            </div>
+            <nav class="flex-1 px-4 space-y-2">
+                <a href="home.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-sm">Dashboard</a>
+                <a href="messages.html" class="flex items-center gap-3 px-4 py-3 bg-blue-50 dark:bg-blue-900/20 text-primary rounded-lg text-sm font-semibold">Messages</a>
+                <a href="chatbot.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-sm">Chatbot</a>
+                <a href="calendar.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-sm">Calendar</a>
+                <a href="settings.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-sm">Settings</a>
+            </nav>
+            <div class="p-4 border-t border-slate-200 dark:border-slate-800">
+                <button onclick="logout()" class="w-full px-4 py-2 bg-red-50 dark:bg-red-900/20 text-red-600 rounded-lg text-sm font-semibold hover:bg-red-100 dark:hover:bg-red-900/40">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-auto">
+            <!-- Header -->
+            <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-6 py-4 sticky top-0 z-10">
+                <div class="flex items-center justify-between">
+                    <h1 class="text-3xl font-bold">Email Messages</h1>
+                    <button id="syncBtn" onclick="syncEmails()" class="px-6 py-2 bg-primary text-white rounded-lg font-semibold hover:bg-primary-dark transition-colors flex items-center gap-2">
+                        <span class="material-symbols-outlined text-xl"></span>
+                        Sync Gmail
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="p-6 space-y-6">
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-slate-600 dark:text-slate-400 text-sm">Total Emails</p>
+                                <p class="text-3xl font-bold mt-1" id="totalEmails">0</p>
+                            </div>
+                            <span class="material-symbols-outlined text-4xl text-blue-500 opacity-50">mail</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-slate-600 dark:text-slate-400 text-sm">With Deadlines</p>
+                                <p class="text-3xl font-bold mt-1" id="emailsWithDeadlines">0</p>
+                            </div>
+                            <span class="material-symbols-outlined text-4xl text-orange-500 opacity-50">schedule</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-slate-600 dark:text-slate-400 text-sm">Categories Found</p>
+                                <p class="text-3xl font-bold mt-1" id="categoriesCount">0</p>
+                            </div>
+                            <span class="material-symbols-outlined text-4xl text-green-500 opacity-50">category</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Category Distribution Chart -->
+                    <div class="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-6">
+                        <h2 class="text-lg font-semibold mb-4">Email Categories Distribution</h2>
+                        <canvas id="categoriesChart"></canvas>
+                    </div>
+
+                    <!-- Category Colors Legend -->
+                    <div class="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-6">
+                        <h2 class="text-lg font-semibold mb-4">Category Filter</h2>
+                        <div class="space-y-3">
+                            <button onclick="filterCategory('all')" class="filter-btn w-full px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-lg text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors active">
+                                All Categories
+                            </button>
+                            <button onclick="filterCategory('internship')" class="filter-btn w-full px-4 py-2 border-2 border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-lg text-sm font-semibold hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-colors">
+                                🎓 Internship
+                            </button>
+                            <button onclick="filterCategory('job')" class="filter-btn w-full px-4 py-2 border-2 border-green-500 bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 rounded-lg text-sm font-semibold hover:bg-green-100 dark:hover:bg-green-900/40 transition-colors">
+                                💼 Job
+                            </button>
+                            <button onclick="filterCategory('workshop')" class="filter-btn w-full px-4 py-2 border-2 border-purple-500 bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 rounded-lg text-sm font-semibold hover:bg-purple-100 dark:hover:bg-purple-900/40 transition-colors">
+                                🛠️ Workshop
+                            </button>
+                            <button onclick="filterCategory('webinar')" class="filter-btn w-full px-4 py-2 border-2 border-yellow-500 bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 dark:text-yellow-400 rounded-lg text-sm font-semibold hover:bg-yellow-100 dark:hover:bg-yellow-900/40 transition-colors">
+                                🎥 Webinar
+                            </button>
+                            <button onclick="filterCategory('event')" class="filter-btn w-full px-4 py-2 border-2 border-red-500 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-lg text-sm font-semibold hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors">
+                                📅 Event
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Emails List -->
+                <div class="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden">
+                    <div class="p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                        <h2 class="text-lg font-semibold">Email List</h2>
+                        <span class="text-sm text-slate-600 dark:text-slate-400" id="emailCount">0 emails</span>
+                    </div>
+                    <div id="emailsList" class="divide-y divide-slate-200 dark:divide-slate-800 max-h-96 overflow-y-auto">
+                        <div class="p-6 text-center text-slate-500 dark:text-slate-400">No emails yet. Click "Sync Gmail" to import your emails.</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Email Detail Modal -->
+    <div id="emailModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-lg max-w-2xl w-full max-h-96 overflow-y-auto">
+            <div class="p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white dark:bg-slate-900">
+                <h2 class="text-2xl font-bold">Email Details</h2>
+                <button onclick="closeEmailModal()" class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <p class="text-sm font-semibold text-slate-600 dark:text-slate-400">Subject</p>
+                    <p id="modalSubject" class="text-lg font-semibold mt-1"></p>
+                </div>
+                <div>
+                    <p class="text-sm font-semibold text-slate-600 dark:text-slate-400">From</p>
+                    <p id="modalSender" class="mt-1"></p>
+                </div>
+                <div>
+                    <p class="text-sm font-semibold text-slate-600 dark:text-slate-400">Category</p>
+                    <p id="modalCategory" class="mt-1 inline-block px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full text-sm"></p>
+                </div>
+                <div id="deadlineSection" class="hidden">
+                    <p class="text-sm font-semibold text-slate-600 dark:text-slate-400">Deadlines Found</p>
+                    <div id="modalDeadlines" class="mt-2 space-y-1"></div>
+                </div>
+                <div>
+                    <p class="text-sm font-semibold text-slate-600 dark:text-slate-400">Message</p>
+                    <p id="modalBody" class="mt-2 text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap max-h-48 overflow-y-auto"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        requireAuth();
+
+        let currentFilter = 'all';
+        let categoriesChart = null;
+
+        // Category colors for charts and UI
+        const categoryColors = {
+            'internship': '#3b82f6',
+            'job': '#10b981',
+            'workshop': '#a855f7',
+            'webinar': '#f59e0b',
+            'event': '#ef4444'
+        };
+
+        const categoryEmojis = {
+            'internship': '🎓',
+            'job': '💼',
+            'workshop': '🛠️',
+            'webinar': '🎥',
+            'event': '📅'
+        };
+
+        async function syncEmails() {
+            const btn = document.getElementById('syncBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="material-symbols-outlined animate-spin">sync</span> Syncing...';
+            
+            try {
+                const token = localStorage.getItem('auth_token');
+                
+                // Check if Gmail is already connected
+                const connectedRes = await fetch(`${API_BASE}/gmail/connected`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                const { connected } = await connectedRes.json();
+                
+                if (!connected) {
+                    // Need to authorize Gmail first
+                    await startGmailAuth(token);
+                }
+                
+                // Now sync the emails
+                await performSync(token);
+                
+            } catch (error) {
+                console.error('Sync error:', error);
+                showError(`❌ Sync failed: ${error.message}`);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span class="material-symbols-outlined text-xl">sync</span> Sync Gmail';
+            }
+        }
+
+        async function startGmailAuth(token) {
+            try {
+                // Get the authorization URL from backend
+                const authRes = await fetch(`${API_BASE}/gmail/auth`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (!authRes.ok) throw new Error('Failed to get auth URL');
+                
+                const { auth_url } = await authRes.json();
+                
+                // Show notification that we're opening Google auth
+                showSuccess('Opening Gmail authorization...');
+                
+                // Open popup window to Google OAuth
+                const popup = window.open(auth_url, 'gmail-auth', 'width=500,height=700');
+                
+                if (!popup) {
+                    throw new Error('Popup window blocked. Please allow popups and try again.');
+                }
+                
+                // Wait for the popup to notify us via postMessage
+                return new Promise((resolve, reject) => {
+                    const messageHandler = async (event) => {
+                        if (!event.data || event.data.type !== 'gmail-auth-success') return;
+                        window.removeEventListener('message', messageHandler);
+
+                        // Give server time to save the token
+                        setTimeout(async () => {
+                            try {
+                                const statusRes = await fetch(`${API_BASE}/gmail/connected`, {
+                                    headers: { 'Authorization': `Bearer ${token}` }
+                                });
+                                const { connected } = await statusRes.json();
+                                if (connected) {
+                                    resolve();
+                                } else {
+                                    reject(new Error('Authorization completed but server did not record connection'));
+                                }
+                            } catch (err) {
+                                reject(new Error('Failed to verify Gmail connection after auth'));
+                            }
+                        }, 1000);
+                    };
+
+                    window.addEventListener('message', messageHandler);
+
+                    // Timeout after 5 minutes
+                    const timeout = setTimeout(() => {
+                        window.removeEventListener('message', messageHandler);
+                        if (popup && !popup.closed) popup.close();
+                        reject(new Error('Gmail authorization timed out'));
+                    }, 5 * 60 * 1000);
+
+                    // If popup is closed without sending a message, the timeout will reject
+                });
+            } catch (error) {
+                throw new Error(`Gmail authorization failed: ${error.message}`);
+            }
+        }
+
+        async function performSync(token) {
+            const response = await fetch(`${API_BASE}/gmail/sync`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ max_results: 20 })
+            });
+
+            const data = await response.json();
+            
+            if (!response.ok) {
+                if (data.need_auth) {
+                    throw new Error('Gmail needs re-authorization. Please sync again.');
+                }
+                throw new Error(data.error || 'Failed to sync emails');
+            }
+
+            showSuccess(`✅ Synced ${data.count} emails from Gmail!`);
+            loadEmails();
+            loadDashboard();
+        }
+
+        async function loadEmails() {
+            try {
+                const token = localStorage.getItem('auth_token');
+                // build query parameters correctly
+                const params = new URLSearchParams();
+                if (currentFilter !== 'all') params.append('category', currentFilter);
+                params.append('limit', '50');
+                
+                const url = `${API_BASE}/gmail/emails?${params.toString()}`;
+                const response = await fetch(url, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                
+                if (!response.ok) throw new Error(data.error || 'Failed to fetch emails');
+
+                displayEmails(data.emails || []);
+                document.getElementById('emailCount').textContent = `${data.count} email${data.count !== 1 ? 's' : ''}`;
+            } catch (error) {
+                console.error('Load emails error:', error);
+                showError(`❌ Failed to load emails: ${error.message}`);
+            }
+        }
+
+        function displayEmails(emails) {
+            const container = document.getElementById('emailsList');
+            
+            if (emails.length === 0) {
+                container.innerHTML = '<div class="p-6 text-center text-slate-500 dark:text-slate-400">No emails found</div>';
+                return;
+            }
+
+            container.innerHTML = emails.map(email => {
+                const category = email.category || 'uncategorized';
+                const emoji = categoryEmojis[category] || '📧';
+                const bgColor = category === 'internship' ? 'bg-blue-50 dark:bg-blue-900/20' :
+                               category === 'job' ? 'bg-green-50 dark:bg-green-900/20' :
+                               category === 'workshop' ? 'bg-purple-50 dark:bg-purple-900/20' :
+                               category === 'webinar' ? 'bg-yellow-50 dark:bg-yellow-900/20' :
+                               category === 'event' ? 'bg-red-50 dark:bg-red-900/20' : 'bg-slate-50 dark:bg-slate-800';
+
+                return `
+                    <div class="p-4 hover:${bgColor} cursor-pointer transition-colors" onclick="showEmailDetail('${email.id}')">
+                        <div class="flex items-start gap-4">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xl">${emoji}</span>
+                                    <h3 class="font-semibold">${email.subject}</h3>
+                                </div>
+                                <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">${email.sender}</p>
+                                ${email.deadlines && email.deadlines.length > 0 ? `
+                                    <div class="flex items-center gap-2 mt-2">
+                                        <span class="material-symbols-outlined text-sm text-red-500">schedule</span>
+                                        <span class="text-xs text-red-600 dark:text-red-400 font-semibold">${email.deadlines.join(', ')}</span>
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <div class="text-right text-xs text-slate-500 dark:text-slate-400">
+                                <p>${new Date(email.created_at).toLocaleDateString()}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function showEmailDetail(emailId) {
+            try {
+                const token = localStorage.getItem('auth_token');
+                const response = await fetch(`${API_BASE}/gmail/email/${emailId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error);
+
+                document.getElementById('modalSubject').textContent = data.subject;
+                document.getElementById('modalSender').textContent = data.sender;
+                document.getElementById('modalCategory').textContent = (data.category || 'uncategorized').toUpperCase();
+                document.getElementById('modalBody').textContent = data.body || 'No content';
+
+                const deadlineSection = document.getElementById('deadlineSection');
+                if (data.deadlines && data.deadlines.length > 0) {
+                    deadlineSection.classList.remove('hidden');
+                    document.getElementById('modalDeadlines').innerHTML = data.deadlines
+                        .map(d => `<p class="text-sm font-semibold text-red-600 dark:text-red-400">📅 ${d}</p>`)
+                        .join('');
+                } else {
+                    deadlineSection.classList.add('hidden');
+                }
+
+                document.getElementById('emailModal').classList.remove('hidden');
+            } catch (error) {
+                showError(`❌ Failed to load email details: ${error.message}`);
+            }
+        }
+
+        function closeEmailModal() {
+            document.getElementById('emailModal').classList.add('hidden');
+        }
+
+        function filterCategory(category) {
+            currentFilter = category;
+            
+            // Update button styles
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.style.opacity = '0.6';
+            });
+            event.target.classList.add('active');
+            event.target.style.opacity = '1';
+            
+            loadEmails();
+        }
+
+        async function loadDashboard() {
+            try {
+                const token = localStorage.getItem('auth_token');
+                const response = await fetch(`${API_BASE}/gmail/dashboard`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error);
+
+                // Update stats
+                document.getElementById('totalEmails').textContent = data.statistics.total || 0;
+                document.getElementById('emailsWithDeadlines').textContent = data.upcoming_deadlines.length || 0;
+                document.getElementById('categoriesCount').textContent = data.statistics.categories.length || 0;
+
+                // Update chart
+                updateCategoriesChart(data.statistics);
+            } catch (error) {
+                console.error('Dashboard load error:', error);
+            }
+        }
+
+        function updateCategoriesChart(stats) {
+            const ctx = document.getElementById('categoriesChart').getContext('2d');
+            
+            if (categoriesChart) {
+                categoriesChart.destroy();
+            }
+
+            const colors = stats.categories.map(cat => categoryColors[cat] || '#94a3b8');
+
+            categoriesChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: stats.categories.map(cat => (categoryEmojis[cat] || '📧') + ' ' + cat),
+                    datasets: [{
+                        data: stats.counts,
+                        backgroundColor: colors,
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            loadEmails();
+            loadDashboard();
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('emailModal').addEventListener('click', (e) => {
+            if (e.target.id === 'emailModal') {
+                closeEmailModal();
+            }
+        });
+    </script>
+</body>
+</html>

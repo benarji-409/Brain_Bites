@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Settings | Remaindz</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js"></script>
+    <!-- Auth utilities -->
+    <script src="auth.js"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: { "primary": "#2563eb", "primary-dark": "#1d4ed8", "background-light": "#f8fafc", "background-dark": "#0f172a" },
+                    fontFamily: { "display": ["Public Sans", "sans-serif"] },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 h-screen flex overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transition-all duration-300 hidden md:flex">
+        <div class="p-6 flex items-center gap-2">
+            <h1 class="text-2xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">Remaindz</h1>
+        </div>
+        <nav class="flex-1 px-4 space-y-2 mt-4">
+            <a href="home.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-colors">
+                <span class="material-symbols-outlined"></span>
+                <span class="font-medium text-sm">Dashboard</span>
+            </a>
+            <a href="messages.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-colors">
+                <span class="material-symbols-outlined"></span>
+                <span class="font-medium text-sm">Messages</span>
+            </a>
+            <a href="chatbot.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-colors">
+                <span class="material-symbols-outlined"></span>
+                <span class="font-medium text-sm">Chatbot</span>
+            </a>
+            <a href="calendar.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-colors">
+                <span class="material-symbols-outlined"></span>
+                <span class="font-medium text-sm">Calendar</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-4 py-3 bg-blue-50 dark:bg-blue-900/20 text-primary rounded-xl transition-colors">
+                <span class="material-symbols-outlined"></span>
+                <span class="font-semibold">Settings</span>
+            </a>
+        </nav>
+    </aside>
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+        <header class="h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-8 z-10">
+            <h2 class="text-xl font-bold text-slate-800 dark:text-white">Settings</h2>
+            <div class="flex items-center gap-4">
+                <span class="text-sm font-medium text-slate-600 dark:text-slate-300">Welcome, <span class="text-slate-900 dark:text-white font-bold user-name">User</span></span>
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500 flex items-center justify-center text-white font-bold shadow-lg shadow-blue-500/20 cursor-pointer hover:scale-105 transition-transform user-avatar" title="Click to logout">A</div>
+            </div>
+        </header>
+        <main class="flex-1 overflow-y-auto p-6 md:p-8">
+            <div class="max-w-3xl mx-auto space-y-6">
+                <!-- Profile Settings -->
+                <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-6">Profile Details</h3>
+                    <div class="flex items-center gap-6 mb-8">
+                        <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500 flex items-center justify-center text-white text-2xl font-bold shadow-lg shadow-blue-500/20 profile-avatar">A</div>
+                        <div>
+                            <button id="changeAvatarBtn" class="text-sm font-semibold text-primary hover:text-primary-dark transition-colors">Change Avatar</button>
+                            <input type="file" id="avatarInput" accept="image/*" class="hidden">
+                            <p class="text-xs text-slate-500 mt-1">JPG, PNG or GIF (max 5MB)</p>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">Full Name</label>
+                                <input type="text" id="fullName" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all text-sm text-slate-700 dark:text-slate-200">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">Email Address</label>
+                                <input type="email" id="emailAddress" disabled class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all text-sm text-slate-700 dark:text-slate-200">
+                            </div>
+                        </div>
+                        <div class="flex justify-end pt-2">
+                             <button id="saveBtn" class="px-6 py-2.5 bg-primary hover:bg-primary-dark text-white font-bold rounded-xl shadow-lg shadow-blue-600/20 transition-all text-sm transform hover:-translate-y-0.5 active:translate-y-0">Save Changes</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Preferences -->
+                <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
+                     <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-6">Preferences</h3>
+                     <div class="flex items-center justify-between py-2">
+                        <div>
+                            <h4 class="text-sm font-semibold text-slate-800 dark:text-white">Allow Notifications</h4>
+                            <p class="text-xs text-slate-500 mt-1">Receive updates about your tasks and messages.</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" checked class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                        </label>
+                     </div>
+                </section>
+
+                <!-- About -->
+                <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">About</h3>
+                    <div class="flex items-center gap-3 mb-4">
+                         <span class="font-bold text-slate-800 dark:text-white">Remaindz</span>
+                         <span class="text-xs px-2 py-1 bg-slate-100 dark:bg-slate-700 rounded-full text-slate-500">v1.0.0</span>
+                    </div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                        Remaindz is your intelligent productivity partner, designed to help you organize your life and automate your focus. Built with love by the Remaindz Team.
+                    </p>
+                </section>
+            </div>
+        </main>
+    </div>
+
+<script>
+// Check authentication
+requireAuth();
+
+// Update Firebase config
+FIREBASE_CONFIG.apiKey = "YOUR_API_KEY_HERE";
+
+async function loadProfileData() {
+    try {
+        const userEmail = localStorage.getItem('user_email');
+        const emailInput = document.getElementById('emailAddress');
+        const nameInput = document.getElementById('fullName');
+        const userName = document.querySelector('.user-name');
+        const userAvatars = document.querySelectorAll('.user-avatar');
+        const profileAvatar = document.querySelector('.profile-avatar');
+        
+        if (userEmail) {
+            emailInput.value = userEmail;
+            const name = userEmail.split('@')[0];
+            const initials = name.substring(0, 1).toUpperCase();
+            
+            if (userName) userName.textContent = name.charAt(0).toUpperCase() + name.slice(1);
+            userAvatars.forEach(avatar => avatar.textContent = initials);
+            if (profileAvatar) profileAvatar.textContent = initials;
+        }
+    } catch (error) {
+        console.error('Error loading profile:', error);
+    }
+}
+
+// Setup logout on avatar click
+document.querySelectorAll('.user-avatar').forEach(avatar => {
+    avatar.addEventListener('click', () => {
+        if (confirm('Are you sure you want to logout?')) {
+            logout();
+        }
+    });
+});
+
+// Setup avatar change functionality
+document.getElementById('changeAvatarBtn').addEventListener('click', () => {
+    document.getElementById('avatarInput').click();
+});
+
+document.getElementById('avatarInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) {
+        // Validate file size (5MB max)
+        if (file.size > 5 * 1024 * 1024) {
+            showError('File size must be less than 5MB');
+            return;
+        }
+        
+        // Validate file type
+        if (!file.type.startsWith('image/')) {
+            showError('Please select an image file');
+            return;
+        }
+        
+        // Preview the image
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const profileAvatar = document.querySelector('.profile-avatar');
+            profileAvatar.style.backgroundImage = `url(${e.target.result})`;
+            profileAvatar.style.backgroundSize = 'cover';
+            profileAvatar.style.backgroundPosition = 'center';
+            profileAvatar.textContent = ''; // Remove initial
+        };
+        reader.readAsDataURL(file);
+        
+        showSuccess('Avatar updated! Click "Save Changes" to confirm.');
+    }
+});
+
+// Setup save button
+document.getElementById('saveBtn').addEventListener('click', async () => {
+    const fullName = document.getElementById('fullName').value.trim();
+    const avatarInput = document.getElementById('avatarInput');
+    
+    if (!fullName) {
+        showError('Please enter your full name');
+        return;
+    }
+    
+    try {
+        const token = localStorage.getItem('auth_token');
+        const updateData = { name: fullName };
+        
+        // If avatar was changed, include it
+        if (avatarInput.files[0]) {
+            // In a real app, you'd upload the file to a server
+            // For now, we'll just save the name
+            updateData.avatar = 'updated';
+        }
+        
+        const response = await fetch(`${API_BASE}/user/profile`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(updateData)
+        });
+        
+        if (response.ok) {
+            showSuccess('✅ Profile updated successfully!');
+            // Update the header name
+            const userName = document.querySelector('.user-name');
+            if (userName) {
+                userName.textContent = fullName.charAt(0).toUpperCase() + fullName.slice(1);
+            }
+        } else {
+            const error = await response.json();
+            showError(`❌ Failed to update profile: ${error.error || 'Unknown error'}`);
+        }
+    } catch (error) {
+        console.error('Save error:', error);
+        showError('❌ Failed to save changes. Please try again.');
+    }
+});
+
+// Load profile on page load
+window.addEventListener('load', loadProfileData);
+</script>
+</body>
+</html>

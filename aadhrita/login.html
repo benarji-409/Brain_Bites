@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="robots" content="noindex, nofollow"/>
+    <meta http-equiv="X-Frame-Options" content="DENY"/>
+    <meta name="referrer" content="strict-origin-when-cross-origin"/>
+    <title>Login | Remaindz</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js"></script>
+    <!-- Auth utilities -->
+    <script src="auth.js"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2563eb", // Blue-600
+                        "primary-dark": "#1d4ed8", // Blue-700
+                        "accent-blue": "#3b82f6", // Blue-500
+                        "background-light": "#f8fafc",
+                        "background-dark": "#0f172a",
+                    },
+                    fontFamily: {
+                        "display": ["Public Sans", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 h-screen overflow-hidden flex flex-col">
+    <!-- Subtle Background Accents -->
+    <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
+        <div class="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] rounded-full bg-indigo-500/10 blur-3xl"></div>
+        <div class="absolute top-[60%] -right-[5%] w-[30%] h-[50%] rounded-full bg-blue-500/10 blur-3xl"></div>
+    </div>
+
+    <!-- Navigation -->
+    <header class="relative z-10 w-full px-6 lg:px-20 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2 group cursor-pointer">
+            <h1 class="text-2xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">Remaindz</h1>
+        </div>
+        <div class="hidden md:flex items-center gap-4">
+            <span class="text-sm text-slate-600 dark:text-slate-400">Don't have an account?</span>
+            <a href="signup.html" class="px-5 py-2 rounded-xl border border-primary text-primary font-bold text-sm hover:bg-primary/5 transition-colors">
+                Sign Up
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 flex-1 flex items-center justify-center p-4">
+        <div class="w-full max-w-md">
+            <!-- Card Container -->
+            <div class="bg-white dark:bg-slate-900/50 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl p-6 shadow-blue-600/5">
+                <!-- Header -->
+                <div class="text-center mb-5">
+                    <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">Welcome Back</h2>
+                    <p class="text-slate-600 dark:text-slate-400">Enter your details to access your account.</p>
+                </div>
+
+                <!-- Form -->
+                <form class="space-y-3" autocomplete="off" data-form-type="other">
+                    <!-- Email -->
+                    <div class="space-y-2">
+                        <label class="text-sm font-semibold text-slate-700 dark:text-slate-300 ml-1">Email Address</label>
+                        <div class="relative group">
+                            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors">mail</span>
+                            <input class="w-full pl-12 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-slate-400"  type="email" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false"/>
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="space-y-2">
+                        <label class="text-sm font-semibold text-slate-700 dark:text-slate-300 ml-1">Password</label>
+                        <div class="relative group">
+                            <input class="w-full pl-4 pr-12 py-2.5 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-slate-400"  type="password" autocomplete="current-password" autocorrect="off" autocapitalize="none" spellcheck="false"/>
+                            <button class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" type="button">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Forgot Password / Remember Me -->
+                    <div class="flex items-center py-1">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="rounded border-slate-300 text-primary focus:ring-primary h-4 w-4" checked>
+                            <span class="text-xs font-medium text-slate-600 dark:text-slate-400">Remember me</span>
+                        </label>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button class="w-full py-3 bg-primary hover:bg-primary-dark text-white font-bold rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 shadow-blue-600/20" type="submit">
+                        Login
+                    </button>
+                </form>
+
+                <!-- Social Divider -->
+                <div class="relative my-4">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-slate-200 dark:border-slate-700"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm uppercase">
+                        <span class="bg-white dark:bg-slate-900 px-4 text-slate-500">Or continue with</span>
+                    </div>
+                </div>
+
+                <!-- Social Buttons -->
+                <div class="grid grid-cols-1 gap-4">
+                    <button class="flex items-center justify-center gap-2 py-2.5 px-4 border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                        <svg class="w-5 h-5" viewbox="0 0 24 24">
+                            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path>
+                            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path>
+                            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"></path>
+                            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path>
+                        </svg>
+                        <span class="text-sm font-bold">Google</span>
+                    </button>
+                </div>
+
+                <!-- Footer Link (Mobile) -->
+                <div class="mt-6 text-center md:hidden">
+                    <p class="text-sm text-slate-600 dark:text-slate-400">
+                        Don't have an account? 
+                        <a href="signup.html" class="text-primary font-bold hover:underline">Sign Up</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Decorative Image Component (Hidden on small screens) -->
+    <div class="hidden xl:block fixed bottom-12 right-12 w-64 h-64 opacity-20 pointer-events-none">
+        <div class="w-full h-full bg-gradient-to-br from-blue-600 to-indigo-600 rounded-full blur-2xl" data-alt="Abstract emerald and teal gradient orb"></div>
+    </div>
+
+    <script>
+requireNoAuth(); // Redirect if already logged in
+
+// Update Firebase config (you'll need to set this up in Firebase Console)
+FIREBASE_CONFIG.apiKey = "YOUR_API_KEY_HERE";
+
+// Prevent browser from offering passkeys/WebAuthn
+if (window.PublicKeyCredential) {
+    window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable = () => Promise.resolve(false);
+    window.PublicKeyCredential.isConditionalMediationAvailable = () => Promise.resolve(false);
+}
+
+const form = document.querySelector('form');
+const submitBtn = form.querySelector('button[type="submit"]');
+const emailInput = document.querySelector('input[type="email"]');
+const passwordInput = document.querySelector('input[type="password"]');
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const email = emailInput.value.trim().toLowerCase();
+    const password = passwordInput.value;
+    
+    if (!email || !password) {
+        showError('❌ Please enter your email and password');
+        return;
+    }
+    
+    // Basic email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        showError('❌ Please enter a valid email address');
+        return;
+    }
+    
+    if (password.length < 6) {
+        showError('❌ Password must be at least 6 characters');
+        return;
+    }
+    
+    submitBtn.disabled = true;
+    const loadingToast = showLoading('Logging in...');
+    
+    try {
+        console.log('Attempting login with:', { email });
+        
+        // Direct API call to backend /login endpoint
+        const response = await fetch(`${API_BASE}/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        
+        const data = await response.json();
+        console.log('Login response:', { status: response.status, data });
+        
+        if (!response.ok) {
+            throw new Error(data.error || `Login failed (${response.status})`);
+        }
+        
+        // Store token and user info in localStorage
+        const token = data.uid;
+        localStorage.setItem('auth_token', token);
+        localStorage.setItem('user_email', email);
+        localStorage.setItem('user_uid', data.uid || '');
+        
+        console.log('Token stored:', token);
+        console.log('Stored in localStorage:', {
+            auth_token: localStorage.getItem('auth_token'),
+            user_email: localStorage.getItem('user_email'),
+            user_uid: localStorage.getItem('user_uid')
+        });
+        
+        showSuccess('✅ Login successful! Redirecting...');
+        console.log('Login successful, redirecting to home.html');
+        
+        // Clear any loading states
+        hideLoading();
+        
+        setTimeout(() => {
+            console.log('Redirecting now...');
+            window.location.href = 'home.html';
+        }, 1500);
+    } catch (error) {
+        console.error('Login error:', error);
+        showError(`❌ Login failed: ${error.message}`);
+        submitBtn.disabled = false;
+        hideLoading();
+    }
+});
+
+// Show/hide password
+const passwordParent = passwordInput.parentElement;
+const toggleBtn = passwordParent.querySelector('button');
+if (toggleBtn) {
+    toggleBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+        const svg = toggleBtn.querySelector('svg');
+        if (svg) {
+            svg.style.opacity = passwordInput.type === 'password' ? '0.5' : '1';
+        }
+    });
+}
+
+// Remember me functionality
+const rememberCheckbox = document.querySelector('input[type="checkbox"]');
+if (rememberCheckbox && localStorage.getItem('remember_email')) {
+    emailInput.value = localStorage.getItem('remember_email');
+    rememberCheckbox.checked = true;
+}
+
+rememberCheckbox.addEventListener('change', (e) => {
+    if (e.target.checked) {
+        localStorage.setItem('remember_email', emailInput.value);
+    } else {
+        localStorage.removeItem('remember_email');
+    }
+});
+    </script>
+</body>
+</html>

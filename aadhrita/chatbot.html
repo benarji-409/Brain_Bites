@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Chatbot | Remaindz</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <!-- Auth utilities -->
+    <script src="auth.js"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: { "primary": "#2563eb", "primary-dark": "#1d4ed8", "background-light": "#f8fafc", "background-dark": "#0f172a" },
+                    fontFamily: { "display": ["Public Sans", "sans-serif"] },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 h-screen flex overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transition-all duration-300 hidden md:flex">
+        <div class="p-6 flex items-center gap-2">
+            <h1 class="text-2xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">Remaindz</h1>
+        </div>
+        <nav class="flex-1 px-4 space-y-2 mt-4">
+            <a href="home.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-colors">
+                <span class="material-symbols-outlined"></span>
+                <span class="font-medium text-sm">Dashboard</span>
+            </a>
+            <a href="messages.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-colors">
+                <span class="material-symbols-outlined"></span>
+                <span class="font-medium text-sm">Messages</span>
+            </a>
+            <a href="chatbot.html" class="flex items-center gap-3 px-4 py-3 bg-blue-50 dark:bg-blue-900/20 text-primary rounded-xl transition-colors">
+                <span class="material-symbols-outlined"></span>
+                <span class="font-semibold">Chatbot</span>
+            </a>
+            <a href="calendar.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-colors">
+                <span class="material-symbols-outlined"></span>
+                <span class="font-medium">Calendar</span>
+            </a>
+            <a href="settings.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-colors">
+                <span class="material-symbols-outlined"></span>
+                <span class="font-medium">Settings</span>
+            </a>
+        </nav>
+    </aside>
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+        <header class="h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-8 z-10">
+            <h2 class="text-xl font-bold text-slate-800 dark:text-white">AI Assistant</h2>
+            <div class="flex items-center gap-4">
+                <span class="text-sm font-medium text-slate-600 dark:text-slate-300">Welcome, <span id="userName" class="text-slate-900 dark:text-white font-bold">User</span></span>
+                <div id="userAvatar" class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500 flex items-center justify-center text-white font-bold shadow-lg shadow-blue-500/20 cursor-pointer hover:scale-105 transition-transform">U</div>
+            </div>
+        </header>
+        <main class="flex-1 flex flex-col overflow-hidden bg-slate-50 dark:bg-slate-900/50 relative">
+            <!-- Chat History -->
+            <div id="chatContainer" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
+                <!-- Welcome Message -->
+                <div class="flex items-start gap-4 max-w-3xl mx-auto">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500 flex-shrink-0 flex items-center justify-center text-white font-bold shadow-md">AI</div>
+                    <div class="flex flex-col gap-1">
+                        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl rounded-tl-none shadow-sm border border-slate-100 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm leading-relaxed">
+                            <p>Hello! I'm your email assistant. I can help you find information about internships, jobs, workshops, webinars, and events from your emails. What would you like to know?</p>
+                        </div>
+                        <span class="text-xs text-slate-400 ml-1" id="welcomeTime"></span>
+                    </div>
+                </div>
+            </div>
+            <!-- Input Area -->
+            <div class="p-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
+                <div class="max-w-3xl mx-auto">
+                    <div class="mb-2 flex justify-end">
+                        <button onclick="debugUser()" class="text-xs px-2 py-1 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded hover:bg-gray-200 dark:hover:bg-gray-700">
+                            Debug Info
+                        </button>
+                    </div>
+                    <form id="chatForm" action="#" class="relative flex items-center gap-2">
+                        <button type="button" class="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                        </button>
+                        <div class="relative flex-1">
+                            <input type="text" id="messageInput" placeholder="Ask about internships, jobs, workshops, webinars, or events..." class="w-full pl-4 pr-12 py-3 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all shadow-sm text-sm" required>
+                        </div>
+                        <button type="submit" id="sendButton" class="p-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+                        </button>
+                    </form>
+                    <p class="text-center text-[10px] text-slate-400 mt-2">AI responses are based on your email data. Sync your Gmail for the latest information.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+<script>
+// Check authentication (safe guard)
+if (typeof requireAuth === 'function') {
+    try {
+        requireAuth();
+    } catch (err) {
+        console.warn('requireAuth() failed:', err);
+    }
+}
+
+// Initialize chat when DOM is ready
+document.addEventListener('DOMContentLoaded', function() {
+    initializeChat();
+});
+
+async function initializeChat() {
+    console.debug('Initializing chatbot UI');
+
+    const chatForm = document.getElementById('chatForm');
+    const messageInput = document.getElementById('messageInput');
+    const sendButton = document.getElementById('sendButton');
+    const chatContainer = document.getElementById('chatContainer');
+    
+    if (!chatForm || !messageInput || !sendButton || !chatContainer) {
+        console.error('Chatbot initialization failed: Required elements not found');
+        return;
+    }
+    
+    // Set welcome message timestamp
+    const welcomeTimeEl = document.getElementById('welcomeTime');
+    if (welcomeTimeEl) {
+        welcomeTimeEl.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    }
+    
+    // Load user name
+    await loadUserInfo();
+
+    // Ensure backend is reachable
+    await checkBackend();
+    
+    // Handle form submission
+    chatForm.addEventListener('submit', handleFormSubmit);
+    
+    // Also handle direct button click
+    sendButton.addEventListener('click', function(e) {
+        e.preventDefault();
+        handleFormSubmit(e);
+    });
+    
+    // Also handle Enter key on input
+    messageInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            handleFormSubmit(e);
+        }
+    });
+}
+
+async function loadUserInfo() {
+    const userNameEl = document.getElementById('userName');
+    const userAvatarEl = document.getElementById('userAvatar');
+    if (!userNameEl) return;
+    
+    // Try to get from localStorage first
+    let userEmail = localStorage.getItem('user_email');
+    
+    if (userEmail) {
+        const userName = userEmail.split('@')[0];
+        const displayName = userName.charAt(0).toUpperCase() + userName.slice(1);
+        userNameEl.textContent = displayName;
+        if (userAvatarEl) {
+            userAvatarEl.textContent = userName.charAt(0).toUpperCase();
+        }
+        return;
+    }
+    
+    // If not in localStorage, try to fetch from backend
+    try {
+        const token = localStorage.getItem('auth_token');
+        if (token) {
+            const response = await fetch(`${API_BASE}/user/profile`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            
+            if (response.ok) {
+                const userData = await response.json();
+                userEmail = userData.email;
+                localStorage.setItem('user_email', userEmail); // Store for future use
+                const userName = userEmail.split('@')[0];
+                const displayName = userName.charAt(0).toUpperCase() + userName.slice(1);
+                userNameEl.textContent = displayName;
+                if (userAvatarEl) {
+                    userAvatarEl.textContent = userName.charAt(0).toUpperCase();
+                }
+            } else {
+                userNameEl.textContent = 'User';
+                if (userAvatarEl) {
+                    userAvatarEl.textContent = 'U';
+                }
+            }
+        } else {
+            userNameEl.textContent = 'User';
+            if (userAvatarEl) {
+                userAvatarEl.textContent = 'U';
+            }
+        }
+    } catch (error) {
+        console.error('Error loading user info:', error);
+        userNameEl.textContent = 'User';
+        if (userAvatarEl) {
+            userAvatarEl.textContent = 'U';
+        }
+    }
+}
+
+async function handleFormSubmit(e) {
+    e.preventDefault();
+    
+    const messageInput = document.getElementById('messageInput');
+    const sendButton = document.getElementById('sendButton');
+    
+    const question = messageInput.value.trim();
+    
+    if (!question) {
+        return;
+    }
+    
+    // Add user message to chat
+    addMessageToChat(question, 'user');
+    
+    // Clear input and disable
+    messageInput.value = '';
+    messageInput.disabled = true;
+    sendButton.disabled = true;
+
+    const token = localStorage.getItem('auth_token');
+    if (!token) {
+        addMessageToChat('You are not logged in. Please sign in to use the chatbot.', 'bot');
+        messageInput.disabled = false;
+        sendButton.disabled = false;
+        return;
+    }
+
+    try {
+        // Send to backend
+        console.debug('Chatbot request:', { question, token: token ? token.substring(0, 10) + '...' : 'NO TOKEN' });
+
+        const response = await fetch(`${API_BASE}/chatbot`, {
+            method: 'POST',
+            mode: 'cors',
+            cache: 'no-cache',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ question: question })
+        });
+
+        const data = await response.json();
+        console.debug('Chatbot response', response.status, data);
+
+        if (response.ok) {
+            addMessageToChat(data.response, 'bot');
+        } else {
+            const msg = data.error || data.message || 'Sorry, I encountered an error. Please try again.';
+            addMessageToChat(msg, 'bot');
+        }
+        
+    } catch (error) {
+        console.error('Chat error:', error);
+        addMessageToChat('Sorry, I couldn\'t connect to the server. Please check your connection and try again.', 'bot');
+    } finally {
+        // Re-enable input
+        messageInput.disabled = false;
+        sendButton.disabled = false;
+        messageInput.focus();
+    }
+}
+
+function addMessageToChat(message, type) {
+    const chatContainer = document.getElementById('chatContainer');
+    const messageDiv = document.createElement('div');
+    
+    const timestamp = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    
+    if (type === 'user') {
+        messageDiv.className = 'flex items-start gap-4 flex-row-reverse max-w-3xl mx-auto';
+        messageDiv.innerHTML = `
+            <div class="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700 flex-shrink-0 flex items-center justify-center text-slate-600 dark:text-slate-300 font-bold">ME</div>
+            <div class="flex flex-col gap-1 items-end">
+                <div class="bg-primary text-white p-4 rounded-2xl rounded-tr-none shadow-md shadow-blue-500/10 text-sm leading-relaxed">
+                    <p>${escapeHtml(message)}</p>
+                </div>
+                <span class="text-xs text-slate-400 mr-1">${timestamp}</span>
+            </div>
+        `;
+    } else {
+        messageDiv.className = 'flex items-start gap-4 max-w-3xl mx-auto';
+        messageDiv.innerHTML = `
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500 flex-shrink-0 flex items-center justify-center text-white font-bold shadow-md">AI</div>
+            <div class="flex flex-col gap-1">
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl rounded-tl-none shadow-sm border border-slate-100 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm leading-relaxed">
+                    <p style="white-space: pre-line;">${escapeHtml(message)}</p>
+                </div>
+                <span class="text-xs text-slate-400 ml-1">${timestamp}</span>
+            </div>
+        `;
+    }
+    
+    chatContainer.appendChild(messageDiv);
+    
+    // Scroll to bottom
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+async function checkBackend() {
+    try {
+        const response = await fetch(`${API_BASE}/health`);
+        if (!response.ok) {
+            throw new Error(`Backend returned ${response.status}`);
+        }
+        const data = await response.json();
+        console.debug('Backend health:', data);
+    } catch (err) {
+        console.error('Backend health check failed:', err);
+        addMessageToChat('⚠️ Cannot reach backend server. Ensure the backend is running (http://localhost:5000).', 'bot');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        if (messageInput) messageInput.disabled = true;
+        if (sendButton) sendButton.disabled = true;
+    }
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Show error messages
+function showError(message) {
+    addMessageToChat(message, 'bot');
+}
+
+// Show success messages  
+function showSuccess(message) {
+    addMessageToChat(message, 'bot');
+}
+
+async function debugUser() {
+    try {
+        const token = localStorage.getItem('auth_token');
+        if (!token) {
+            addMessageToChat('No auth token found in localStorage', 'bot');
+            return;
+        }
+        
+        const response = await fetch(`${API_BASE}/debug/user`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        const data = await response.json();
+        if (response.ok) {
+            addMessageToChat(`Debug Info:
+• UID: ${data.uid}
+• Email: ${data.user_email}
+• Total Emails: ${data.total_emails}
+• Categories: ${JSON.stringify(data.categories)}`, 'bot');
+        } else {
+            addMessageToChat(`Debug failed: ${data.error}`, 'bot');
+        }
+    } catch (error) {
+        addMessageToChat(`Debug error: ${error.message}`, 'bot');
+    }
+}
+</script>
+</body>
+</html>

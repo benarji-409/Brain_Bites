@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Calendar | Remaindz</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js"></script>
+    <!-- Auth utilities -->
+    <script src="auth.js"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: { "primary": "#2563eb", "primary-dark": "#1d4ed8", "background-light": "#f8fafc", "background-dark": "#0f172a" },
+                    fontFamily: { "display": ["Public Sans", "sans-serif"] },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 h-screen flex overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transition-all duration-300 hidden md:flex">
+        <div class="p-6 flex items-center gap-2">
+            <h1 class="text-2xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">Remaindz</h1>
+        </div>
+        <nav class="flex-1 px-4 space-y-2 mt-4">
+            <a href="home.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-colors">
+                <span class="material-symbols-outlined"></span>
+                <span class="font-medium text-sm">Dashboard</span>
+            </a>
+            <a href="messages.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-colors">
+                <span class="material-symbols-outlined"></span>
+                <span class="font-medium text-sm">Messages</span>
+            </a>
+            <a href="chatbot.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-colors">
+                <span class="material-symbols-outlined"></span>
+                <span class="font-medium text-sm">Chatbot</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-4 py-3 bg-blue-50 dark:bg-blue-900/20 text-primary rounded-xl transition-colors">
+                <span class="material-symbols-outlined"></span>
+                <span class="font-semibold">Calendar</span>
+            </a>
+            <a href="settings.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-colors">
+                <span class="material-symbols-outlined"></span>
+                <span class="font-medium">Settings</span>
+            </a>
+        </nav>
+    </aside>
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+        <header class="h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-8 z-10">
+            <h2 class="text-xl font-bold text-slate-800 dark:text-white">Calendar</h2>
+            <div class="flex items-center gap-4">
+                <span class="text-sm font-medium text-slate-600 dark:text-slate-300">Welcome, <span class="text-slate-900 dark:text-white font-bold">Alex</span></span>
+                <a href="settings.html" class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500 flex items-center justify-center text-white font-bold shadow-lg shadow-blue-500/20 cursor-pointer hover:scale-105 transition-transform">A</a>
+            </div>
+        </header>
+        <main class="flex-1 flex flex-row overflow-hidden bg-slate-50 dark:bg-slate-900/50 relative">
+            <div class="flex-1 flex flex-col p-6 h-full overflow-hidden">
+                <!-- Calendar Toolbar -->
+                <div class="flex items-center gap-2 mb-4">
+                    <select id="monthSelect" class="text-lg font-bold bg-transparent border-none p-0 pr-8 focus:ring-0 text-slate-800 dark:text-white cursor-pointer outline-none"></select>
+                    <select id="yearSelect" class="text-lg font-bold bg-transparent border-none p-0 pr-8 focus:ring-0 text-slate-800 dark:text-white cursor-pointer outline-none"></select>
+                </div>
+
+                <!-- Grid Container -->
+                <div class="flex-1 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden">
+                    <!-- Days Header -->
+                    <div class="grid grid-cols-7 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
+                        <div class="py-3 text-center text-xs font-semibold uppercase text-slate-500">Sun</div>
+                        <div class="py-3 text-center text-xs font-semibold uppercase text-slate-500">Mon</div>
+                        <div class="py-3 text-center text-xs font-semibold uppercase text-slate-500">Tue</div>
+                        <div class="py-3 text-center text-xs font-semibold uppercase text-slate-500">Wed</div>
+                        <div class="py-3 text-center text-xs font-semibold uppercase text-slate-500">Thu</div>
+                        <div class="py-3 text-center text-xs font-semibold uppercase text-slate-500">Fri</div>
+                        <div class="py-3 text-center text-xs font-semibold uppercase text-slate-500">Sat</div>
+                    </div>
+                    <!-- Calendar Days -->
+                    <div id="calendarGrid" class="grid grid-cols-7 grid-rows-6 flex-1 text-sm">
+                        <!-- JS Generated -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notes Sidebar (Overlay) -->
+            <div id="notesPanel" class="w-96 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-xl z-20 flex flex-col">
+                <div class="p-6 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                    <h3 class="text-lg font-bold text-slate-800 dark:text-white" id="selectedDateDisplay"></h3>
+                    <button id="closePanelBtn" class="text-slate-400 hover:text-slate-600 transition-colors hidden">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+                <div class="flex-1 p-6 overflow-y-auto">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Add Note</label>
+                        <textarea id="noteInput" rows="4" class="w-full rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-primary focus:border-primary text-sm p-3 outline-none" placeholder="Meeting at 2 PM..."></textarea>
+                    </div>
+                    <button id="saveNoteBtn" class="w-full py-2.5 bg-primary hover:bg-primary-dark text-white font-bold rounded-xl shadow-lg shadow-blue-600/20 transition-all text-sm">Save Note</button>
+                    
+                    <div class="mt-8">
+                        <h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Today's Notes</h4>
+                        <div id="notesList" class="space-y-3"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script>
+        const grid = document.getElementById('calendarGrid');
+        const monthSelect = document.getElementById('monthSelect');
+        const yearSelect = document.getElementById('yearSelect');
+        const notesPanel = document.getElementById('notesPanel');
+        const noteInput = document.getElementById('noteInput');
+        const notesList = document.getElementById('notesList');
+        
+        let currentDate = new Date();
+        let selectedDateKey = null;
+        let notes = JSON.parse(localStorage.getItem('calendarNotes')) || {};
+        let emailsByDate = {}; // Store emails organized by date
+        let deadlinesByDate = {}; // Store deadlines organized by date
+
+        const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        
+        function parseDeadlineDate(deadlineText) {
+            // Try to parse various date formats
+            const text = deadlineText.toLowerCase().trim();
+            const currentYear = new Date().getFullYear();
+            
+            // Try ISO format first (YYYY-MM-DD)
+            const isoMatch = text.match(/(\d{4})-(\d{2})-(\d{2})/);
+            if (isoMatch) {
+                return new Date(parseInt(isoMatch[1]), parseInt(isoMatch[2]) - 1, parseInt(isoMatch[3]));
+            }
+            
+            // Try MM/DD/YYYY or DD/MM/YYYY
+            const slashMatch = text.match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/);
+            if (slashMatch) {
+                const year = parseInt(slashMatch[3]);
+                const fullYear = year < 100 ? (year < 50 ? 2000 + year : 1900 + year) : year;
+                return new Date(fullYear, parseInt(slashMatch[1]) - 1, parseInt(slashMatch[2]));
+            }
+            
+            // Try month name format (e.g., "15 Jan 2024" or "Jan 15, 2024")
+            const monthNames = {
+                'jan': 0, 'feb': 1, 'mar': 2, 'apr': 3, 'may': 4, 'jun': 5,
+                'jul': 6, 'aug': 7, 'sep': 8, 'oct': 9, 'nov': 10, 'dec': 11
+            };
+            
+            // Try "Month DD, YYYY" format
+            const fullMonthMatch = text.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2}),?\s+(\d{4})/i);
+            if (fullMonthMatch) {
+                const month = monthNames[fullMonthMatch[1].toLowerCase().substring(0, 3)];
+                return new Date(parseInt(fullMonthMatch[3]), month, parseInt(fullMonthMatch[2]));
+            }
+            
+            // Try "DD Month YYYY" format
+            const dayMonthYearMatch = text.match(/(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{4})/i);
+            if (dayMonthYearMatch) {
+                const month = monthNames[dayMonthYearMatch[2].toLowerCase().substring(0, 3)];
+                return new Date(parseInt(dayMonthYearMatch[3]), month, parseInt(dayMonthYearMatch[1]));
+            }
+            
+            // Try "Month DD" format (assume current year or next year if past)
+            const monthDayMatch = text.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})/i);
+            if (monthDayMatch) {
+                const month = monthNames[monthDayMatch[1].toLowerCase().substring(0, 3)];
+                const day = parseInt(monthDayMatch[2]);
+                const currentDate = new Date();
+                
+                // Try current year first
+                let date = new Date(currentYear, month, day);
+                if (date < currentDate) {
+                    // If the date is in the past, assume next year
+                    date = new Date(currentYear + 1, month, day);
+                }
+                return date;
+            }
+            
+            // Try "DD Month" format (assume current year or next year if past)
+            const dayMonthMatch = text.match(/(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*/i);
+            if (dayMonthMatch) {
+                const month = monthNames[dayMonthMatch[2].toLowerCase().substring(0, 3)];
+                const day = parseInt(dayMonthMatch[1]);
+                const currentDate = new Date();
+                
+                // Try current year first
+                let date = new Date(currentYear, month, day);
+                if (date < currentDate) {
+                    // If the date is in the past, assume next year
+                    date = new Date(currentYear + 1, month, day);
+                }
+                return date;
+            }
+            
+            return null; // Could not parse
+        }
+        
+        async function init() {
+            months.forEach((m, i) => {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.innerText = m;
+                monthSelect.appendChild(opt);
+            });
+            const currentY = new Date().getFullYear();
+            for(let i = currentY - 10; i <= currentY + 10; i++) {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.innerText = i;
+                yearSelect.appendChild(opt);
+            }
+            
+            updateControls();
+            await loadEmails();
+            renderCalendar();
+            
+            // Initialize with today's date for side-by-side view
+            const today = new Date();
+            openPanel(today.getFullYear(), today.getMonth(), today.getDate());
+            
+            monthSelect.onchange = () => { currentDate.setMonth(monthSelect.value); renderCalendar(); };
+            yearSelect.onchange = () => { currentDate.setFullYear(yearSelect.value); renderCalendar(); };
+            
+            document.getElementById('closePanelBtn').onclick = () => notesPanel.classList.add('translate-x-full');
+            document.getElementById('saveNoteBtn').onclick = saveNote;
+        }
+
+        async function loadEmails() {
+            try {
+                const { status, data } = await apiCall('/gmail/emails');
+                if (status === 200 && data.emails) {
+                    
+                    // Organize emails by date
+                    emailsByDate = {};
+                    deadlinesByDate = {};
+                    
+                    data.emails.forEach(email => {
+                        const date = new Date(email.created_at);
+                        const dateKey = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+                        
+                        if (!emailsByDate[dateKey]) {
+                            emailsByDate[dateKey] = [];
+                        }
+                        emailsByDate[dateKey].push(email);
+                        
+                        // Also organize deadlines by date
+                        if (email.deadlines && email.deadlines.length > 0) {
+                            email.deadlines.forEach(deadline => {
+                                // Try to parse the deadline as a date
+                                const deadlineDate = parseDeadlineDate(deadline);
+                                if (deadlineDate) {
+                                    const deadlineKey = `${deadlineDate.getFullYear()}-${deadlineDate.getMonth()}-${deadlineDate.getDate()}`;
+                                    if (!deadlinesByDate[deadlineKey]) {
+                                        deadlinesByDate[deadlineKey] = [];
+                                    }
+                                    deadlinesByDate[deadlineKey].push({
+                                        deadline: deadline,
+                                        email: email
+                                    });
+                                }
+                            });
+                        }
+                    });
+                    
+                }
+            } catch (error) {
+                console.error('Error loading emails:', error);
+            }
+        }
+
+        function updateControls() {
+            monthSelect.value = currentDate.getMonth();
+            yearSelect.value = currentDate.getFullYear();
+        }
+
+        function renderCalendar() {
+            grid.innerHTML = '';
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            
+            // Previous month padding
+            for(let i=0; i<firstDay; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'border-b border-r border-slate-100 dark:border-slate-800/50 bg-slate-50/50 dark:bg-slate-900/30';
+                grid.appendChild(cell);
+            }
+            
+            const today = new Date();
+            
+            for(let d=1; d<=daysInMonth; d++) {
+                const cell = document.createElement('div');
+                const dateKey = `${year}-${month}-${d}`;
+                const isToday = d === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+                const hasNotes = notes[dateKey] && notes[dateKey].length > 0;
+                const hasEmails = emailsByDate[dateKey] && emailsByDate[dateKey].length > 0;
+                const hasDeadlines = deadlinesByDate[dateKey] && deadlinesByDate[dateKey].length > 0;
+                
+                cell.className = `border-b border-r border-slate-100 dark:border-slate-800 p-2 cursor-pointer transition-colors relative hover:bg-blue-50 dark:hover:bg-slate-700/50 ${isToday ? 'bg-blue-50/50 dark:bg-blue-900/10' : ''}`;
+                cell.innerHTML = `
+                    <span class="inline-flex items-center justify-center w-7 h-7 text-sm font-medium rounded-full ${isToday ? 'bg-primary text-white' : 'text-slate-700 dark:text-slate-300'}">${d}</span>
+                    ${hasNotes ? '<span class="absolute bottom-2 right-2 w-1.5 h-1.5 bg-green-500 rounded-full"></span>' : ''}
+                    ${hasEmails ? '<span class="absolute top-2 right-2 w-1.5 h-1.5 bg-blue-500 rounded-full"></span>' : ''}
+                    ${hasDeadlines ? '<span class="absolute bottom-2 left-2 w-1.5 h-1.5 bg-red-500 rounded-full"></span>' : ''}
+                `;
+                
+                // Add hover tooltip for emails
+                if (hasEmails) {
+                    cell.addEventListener('mouseenter', (e) => showEmailTooltip(e, dateKey));
+                    cell.addEventListener('mouseleave', hideEmailTooltip);
+                }
+                
+                // Add hover tooltip for deadlines
+                if (hasDeadlines) {
+                    cell.addEventListener('mouseenter', (e) => showDeadlineTooltip(e, dateKey));
+                    cell.addEventListener('mouseleave', hideEmailTooltip);
+                }
+                
+                cell.onclick = () => openPanel(year, month, d);
+                grid.appendChild(cell);
+            }
+        }
+
+        function openPanel(year, month, d) {
+            selectedDateKey = `${year}-${month}-${d}`;
+            document.getElementById('selectedDateDisplay').innerText = `${months[month]} ${d}, ${year}`;
+            renderNotesList();
+            noteInput.value = '';
+            noteInput.focus();
+        }
+
+        function renderNotesList() {
+            const notesList = document.getElementById('notesList');
+            const currentNotes = notes[selectedDateKey] || [];
+            const currentEmails = emailsByDate[selectedDateKey] || [];
+            const currentDeadlines = deadlinesByDate[selectedDateKey] || [];
+            
+            let html = '';
+            
+            // Show deadlines first
+            if (currentDeadlines.length > 0) {
+                html += '<h4 class="text-xs font-semibold text-red-500 uppercase tracking-wider mb-3">Deadlines</h4>';
+                currentDeadlines.forEach((deadline, index) => {
+                    html += `
+                        <div class="flex items-start gap-3 p-3 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
+                            <span class="material-symbols-outlined text-red-500 text-sm mt-0.5">schedule</span>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-red-800 dark:text-red-200">${deadline.deadline}</p>
+                                <p class="text-xs text-red-600 dark:text-red-400">${deadline.email.subject}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '<div class="mb-4"></div>';
+            }
+            
+            // Show emails
+            if (currentEmails.length > 0) {
+                html += '<h4 class="text-xs font-semibold text-blue-500 uppercase tracking-wider mb-3">Emails Received</h4>';
+                currentEmails.forEach((email, index) => {
+                    const category = email.category || 'uncategorized';
+                    const emoji = category === 'internship' ? '🎓' : 
+                                 category === 'job' ? '💼' : 
+                                 category === 'workshop' ? '🛠️' : 
+                                 category === 'webinar' ? '🎥' : 
+                                 category === 'event' ? '📅' : '📧';
+                    
+                    html += `
+                        <div class="flex items-start gap-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                            <span class="text-lg">${emoji}</span>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-blue-800 dark:text-blue-200">${email.subject}</p>
+                                <p class="text-xs text-blue-600 dark:text-blue-400">${email.sender}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '<div class="mb-4"></div>';
+            }
+            
+            // Show notes
+            html += '<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Notes</h4>';
+            if (currentNotes.length === 0) {
+                html += '<p class="text-sm text-slate-500 dark:text-slate-400 italic">No notes for this date</p>';
+            } else {
+                currentNotes.forEach((note, index) => {
+                    html += `
+                        <div class="flex items-start gap-3 p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                            <span class="material-symbols-outlined text-slate-500 text-sm mt-0.5">note</span>
+                            <p class="text-sm text-slate-700 dark:text-slate-300 flex-1">${note}</p>
+                            <button onclick="deleteNote(${index})" class="text-slate-400 hover:text-red-500 transition-colors">
+                                <span class="material-symbols-outlined text-sm">delete</span>
+                            </button>
+                        </div>
+                    `;
+                });
+            }
+            
+            notesList.innerHTML = html;
+        }
+
+        function deleteNote(index) {
+            if (notes[selectedDateKey]) {
+                notes[selectedDateKey].splice(index, 1);
+                localStorage.setItem('calendarNotes', JSON.stringify(notes));
+                renderNotesList();
+                renderCalendar(); // Update dots
+            }
+        }
+
+        function saveNote() {
+            if(!noteInput.value.trim()) return;
+            if(!notes[selectedDateKey]) notes[selectedDateKey] = [];
+            notes[selectedDateKey].push(noteInput.value);
+            localStorage.setItem('calendarNotes', JSON.stringify(notes));
+            renderNotesList();
+            noteInput.value = '';
+            renderCalendar(); // Update dots
+        }
+
+        function showEmailTooltip(event, dateKey) {
+            const emails = emailsByDate[dateKey];
+            if (!emails || emails.length === 0) return;
+
+            // Remove existing tooltip
+            hideEmailTooltip();
+
+            const tooltip = document.createElement('div');
+            tooltip.id = 'emailTooltip';
+            tooltip.className = 'fixed z-50 bg-slate-900 text-white text-xs rounded-lg px-3 py-2 shadow-lg pointer-events-none max-w-xs border border-slate-700';
+            tooltip.style.whiteSpace = 'nowrap';
+            tooltip.style.overflow = 'hidden';
+            tooltip.style.textOverflow = 'ellipsis';
+            
+            let tooltipContent = '';
+            
+            if (emails.length === 1) {
+                const email = emails[0];
+                if (email.deadlines && email.deadlines.length > 0) {
+                    tooltipContent = `${email.subject} - Deadline: ${email.deadlines[0]}`;
+                } else {
+                    tooltipContent = `${email.subject} - ${email.category.charAt(0).toUpperCase() + email.category.slice(1)} email received`;
+                }
+            } else {
+                const deadlineCount = emails.filter(e => e.deadlines && e.deadlines.length > 0).length;
+                if (deadlineCount > 0) {
+                    tooltipContent = `${emails.length} emails received, ${deadlineCount} with deadlines`;
+                } else {
+                    tooltipContent = `${emails.length} emails received`;
+                }
+            }
+
+            tooltip.textContent = tooltipContent;
+            document.body.appendChild(tooltip);
+
+            // Position tooltip above the cell
+            const rect = event.target.getBoundingClientRect();
+            const tooltipRect = tooltip.getBoundingClientRect();
+            
+            let left = rect.left + rect.width / 2 - tooltipRect.width / 2;
+            let top = rect.top - tooltipRect.height - 8;
+            
+            // Adjust if tooltip goes off screen
+            if (left < 10) left = 10;
+            if (left + tooltipRect.width > window.innerWidth - 10) {
+                left = window.innerWidth - tooltipRect.width - 10;
+            }
+            
+            // If tooltip would go above viewport, show it below
+            if (top < 10) {
+                top = rect.bottom + 8;
+            }
+            
+            tooltip.style.left = `${left}px`;
+            tooltip.style.top = `${top}px`;
+            tooltip.style.transform = 'none';
+        }
+
+        function hideEmailTooltip() {
+            const tooltip = document.getElementById('emailTooltip');
+            if (tooltip) {
+                tooltip.remove();
+            }
+        }
+
+        function showDeadlineTooltip(event, dateKey) {
+            const deadlines = deadlinesByDate[dateKey];
+            if (!deadlines || deadlines.length === 0) return;
+
+            // Remove existing tooltip
+            hideEmailTooltip();
+
+            const tooltip = document.createElement('div');
+            tooltip.id = 'emailTooltip';
+            tooltip.className = 'fixed z-50 bg-slate-900 text-white text-xs rounded-lg px-3 py-2 shadow-lg pointer-events-none max-w-xs border border-slate-700';
+            tooltip.style.whiteSpace = 'nowrap';
+            tooltip.style.overflow = 'hidden';
+            tooltip.style.textOverflow = 'ellipsis';
+            
+            let tooltipContent = '';
+            
+            if (deadlines.length === 1) {
+                const deadline = deadlines[0];
+                tooltipContent = `Deadline: ${deadline.deadline} - ${deadline.email.subject}`;
+            } else {
+                tooltipContent = `${deadlines.length} deadlines due`;
+            }
+
+            tooltip.textContent = tooltipContent;
+            document.body.appendChild(tooltip);
+
+            // Position tooltip above the cell
+            const rect = event.target.getBoundingClientRect();
+            const tooltipRect = tooltip.getBoundingClientRect();
+            
+            let left = rect.left + rect.width / 2 - tooltipRect.width / 2;
+            let top = rect.top - tooltipRect.height - 8;
+            
+            // Adjust if tooltip goes off screen
+            if (left < 10) left = 10;
+            if (left + tooltipRect.width > window.innerWidth - 10) {
+                left = window.innerWidth - tooltipRect.width - 10;
+            }
+            
+            // If tooltip would go above viewport, show it below
+            if (top < 10) {
+                top = rect.bottom + 8;
+            }
+            
+            tooltip.style.left = `${left}px`;
+            tooltip.style.top = `${top}px`;
+            tooltip.style.transform = 'none';
+        }
+
+        init();
+
+        // Check authentication
+        requireAuth();
+
+        // Update Firebase config
+        FIREBASE_CONFIG.apiKey = "YOUR_API_KEY_HERE";
+
+        async function loadUserProfile() {
+            try {
+                const { status, data } = await apiCall('/user/profile');
+                
+                if (status === 200) {
+                    const userNameElem = document.querySelector('header span[class*="font-bold"]');
+                    if (userNameElem) {
+                        const userName = data.email.split('@')[0];
+                        userNameElem.textContent = userName.charAt(0).toUpperCase() + userName.slice(1);
+                    }
+                    
+                    const initials = data.email.substring(0, 1).toUpperCase();
+                    const avatarElem = document.querySelector('.w-10.h-10.rounded-full.bg-gradient-to-tr');
+                    if (avatarElem) {
+                        avatarElem.textContent = initials;
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+
+        // Load everything on page ready
+        window.addEventListener('load', () => {
+            loadUserProfile();
+        });
+    </script>
+</body>
+</html>
